@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>导航</title>
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --text: #14171c;
+    --muted: #9aa1ab;
+    --chip: #f1f3f6;
+    --blue: #3b82f6;
+    --blue-dark: #2f6fe0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 28px 16px 40px;
+  }
+  .wrap { width: 100%; max-width: 560px; }
+
+  /* 一条一行 */
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 12px 14px 12px 12px;
+    margin-bottom: 12px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 1px 2px rgba(20, 23, 28, .04);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .row:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(20, 23, 28, .07);
+  }
+
+  /* 左边图标 */
+  .logo {
+    flex: 0 0 auto;
+    width: 52px; height: 52px;
+    border-radius: 12px;
+    background: var(--chip);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    line-height: 1;
+    overflow: hidden;
+  }
+  .logo img { width: 100%; height: 100%; object-fit: cover; }
+  .logo.letter { font-size: 19px; font-weight: 600; color: #5b6472; }
+
+  /* 中间名字 */
+  .name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 右边按钮 */
+  .btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 98px;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 9px;
+    background: var(--blue);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 500;
+    box-shadow: 0 2px 6px rgba(59, 130, 246, .28);
+    white-space: nowrap;
+    transition: background .15s ease;
+  }
+  .row:hover .btn { background: var(--blue-dark); }
+
+  /* 没填网址时按钮变灰 */
+  .row.off .btn {
+    background: #e7e9ee;
+    color: var(--muted);
+    box-shadow: none;
+  }
+  .row.off:hover { transform: none; box-shadow: 0 1px 2px rgba(20, 23, 28, .04); }
+
+  @media (max-width: 420px) {
+    body { padding: 18px 12px 32px; }
+    .wrap { max-width: 100%; }
+    .row { gap: 11px; padding: 10px 11px 10px 10px; border-radius: 12px; }
+    .logo { width: 46px; height: 46px; font-size: 21px; border-radius: 10px; }
+    .name { font-size: 15px; }
+    .btn { min-width: 84px; height: 36px; padding: 0 13px; font-size: 13.5px; border-radius: 8px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap"></div>
+
+<script>
+/* =========================================================
+   要改的就是下面这一段。一行一个条目：
+
+     icon  左边图标，可以写 emoji（"🎬"），也可以填图片网址
+     name  中间的名字
+     url   点击后跳去的网址（不写 https:// 也行，会自动补）
+     btn   右边按钮上的字
+
+   改的时候只动引号里的内容，引号和逗号都别删。
+   加一行 = 复制一整行 { ... }，放在别的行后面（注意末尾逗号）
+   删一行 = 整行删掉
+   ========================================================= */
+
+var ITEMS = [
+  { icon: "🎬", name: "即梦 AI",  url: "https://jimeng.jianying.com", btn: "立即访问" },
+  { icon: "✂️", name: "剪映",     url: "https://www.capcut.cn",       btn: "立即访问" },
+  { icon: "🐙", name: "GitHub",   url: "https://github.com",          btn: "立即访问" },
+  { icon: "📮", name: "飞书",     url: "https://www.feishu.cn",       btn: "立即访问" },
+  { icon: "",   name: "VPS 面板", url: "",                            btn: "立即进入" },
+  { icon: "",   name: "域名后台", url: "",                            btn: "立即进入" },
+  { icon: "",   name: "网盘",     url: "",                            btn: "立即访问" },
+  { icon: "",   name: "邮箱",     url: "",                            btn: "立即访问" }
+];
+
+/* ------- 下面不用改 ------- */
+
+var wrap = document.getElementById("wrap");
+
+function fullUrl(u) {
+  u = (u || "").trim();
+  if (!u) return "";
+  if (/^https?:\/\//i.test(u)) return u;
+  return "https://" + u.replace(/^https?:\/*/i, "");
+}
+
+ITEMS.forEach(function (item) {
+  var url = fullUrl(item.url);
+
+  var row = document.createElement(url ? "a" : "div");
+  row.className = "row" + (url ? "" : " off");
+  if (url) {
+    row.href = url;
+    row.target = "_blank";
+    row.rel = "noopener noreferrer";
+  }
+
+  var logo = document.createElement("span");
+  logo.className = "logo";
+  var icon = (item.icon || "").trim();
+  if (/^https?:\/\/|\.(png|jpg|jpeg|webp|svg|gif)$/i.test(icon)) {
+    var img = document.createElement("img");
+    img.src = icon;
+    img.alt = "";
+    img.loading = "lazy";
+    logo.appendChild(img);
+  } else if (icon) {
+    logo.textContent = icon;
+  } else {
+    logo.className += " letter";
+    logo.textContent = (item.name || "?").trim().charAt(0);
+  }
+
+  var name = document.createElement("p");
+  name.className = "name";
+  name.textContent = item.name || "";
+
+  var btn = document.createElement("span");
+  btn.className = "btn";
+  btn.textContent = item.btn || (url ? "立即访问" : "待填写");
+
+  row.appendChild(logo);
+  row.appendChild(name);
+  row.appendChild(btn);
+  wrap.appendChild(row);
+});
+</script>
+</body>
+</html>
